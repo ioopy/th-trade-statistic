@@ -65,7 +65,7 @@ def create_multiselect2(label, options, default_values):
 
 
 def main():
-    st.title("การส่งออกของไทยรายประเทศ")
+    st.title("การส่งออกของไทยรายประเทศ (Exports by Destination)")
 
     # Year and Month Selection
     year_api_url = "https://tradereport.moc.go.th/lookup/years"

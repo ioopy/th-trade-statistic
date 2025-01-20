@@ -174,7 +174,7 @@ def create_countries_file(json_file_path, csv_file_path, countries_json_path, ye
         st.error(f"An error occurred while creating the CSV file: {e}")
         return False
 
-def create_e03_countries_file(json_file_path, csv_file_path, countries_json_path, month, year, currency):
+def create_e03_countries_file(json_file_path, csv_file_path, countries_json_path, lang, year, currency, year_period):
     try:
         # Load the countries data for region mapping
         with open(countries_json_path, 'r', encoding='utf-8') as countries_file:
@@ -211,14 +211,20 @@ def create_e03_countries_file(json_file_path, csv_file_path, countries_json_path
         for record in summary_records:
             record["Region"] = country_code_map.get(record.get("country_id", ""), "")
 
+        value_prefix = "Value" if lang == "en" else "มูลค่า"
+        parts = year_period.split("(", maxsplit=1)
+        year_period = parts[0].strip()  # '2567'
+        months = f"({parts[1]}" if len(parts) > 1 else "" 
+        year_period = f"{months}"
+
 
         # Create the CSV file
         with open(csv_file_path, 'w', encoding='utf-8-sig', newline='') as csv_file:
             # Define column headers
             headers = ["Country", "Year", "Category", "Product",
-                       f"Value {int(year) - 4} {currency}", f"Value {int(year) -3} {currency}", f"Value {int(year) - 2} {currency}", f"Value {int(year) - 1} {currency}", f"Value {int(year)} {currency}", 
-                       f"{int(year) - 3}%", f"{int(year) - 2}%", f"{int(year) - 1}%", f"{int(year)}%", 
-                       f"Ratio {int(year) - 3}", f"Ratio {int(year) - 2}", f"Ratio {int(year) - 1}", f"Ratio {int(year)}"]
+                       f"{value_prefix}{int(year) - 2}", f"{value_prefix}{int(year) - 1}", f"{value_prefix}{year_period}{int(year) - 1}", f"{value_prefix}{year_period}{int(year)}", 
+                       f"%GrowthYoY{int(year) - 2}", f"%GrowthYoY{int(year) - 1}", f"%Growth{year_period}{int(year) - 1}", f"%Growth{year_period}{int(year)}", 
+                       f"%Share{int(year) - 2}", f"%Share{int(year) - 1}", f"%Share{year_period}{int(year) - 1}", f"%Share{year_period}{int(year)}"]
             # Create CSV writer
             writer = csv.DictWriter(csv_file, fieldnames=headers)
 
@@ -232,19 +238,20 @@ def create_e03_countries_file(json_file_path, csv_file_path, countries_json_path
                     "Year": year,
                     "Category": record.get("comcode", "")[10:],  # Ensure 'Category' is retrieved correctly
                     "Product": record.get("ProductName", ""),
-                    f"Value {int(year) - 4} {currency}": record.get("Value4", ""),
-                    f"Value {int(year) - 3} {currency}": record.get("Value3", ""),
-                    f"Value {int(year) - 2} {currency}": record.get("Value2", ""),
-                    f"Value {int(year) - 1} {currency}": record.get("Value1", ""),
-                    f"Value {int(year)} {currency}": record.get("Value0Month", ""),
-                    f"{int(year) - 3}%": record.get(f"Growth3", ""),
-                    f"{int(year) - 2}%": record.get(f"Growth2", ""),
-                    f"{int(year) - 1}%": record.get(f"Growth1", ""),
-                    f"{int(year)}%": record.get(f"Growth0Month", ""),
-                    f"Ratio {int(year) - 3}": record.get(f"Share3", ""),
-                    f"Ratio {int(year) - 2}": record.get(f"Share2", ""),
-                    f"Ratio {int(year) - 1}": record.get(f"Share1", ""),
-                    f"Ratio {int(year)}": record.get(f"Share0Month", ""),
+                    # f"{value_prefix}{int(year) - 4}": record.get("Value4", ""),
+                    # f"{value_prefix}{int(year) - 3}": record.get("Value3", ""),
+                    f"{value_prefix}{int(year) - 2}": record.get("Value2", ""),
+                    f"{value_prefix}{int(year) - 1}": record.get("Value1", ""),
+                    f"{value_prefix}{year_period}{int(year) - 1}": record.get("Value1Month", ""),
+                    f"{value_prefix}{year_period}{int(year)}": record.get("Value0Month", ""),
+                    f"%GrowthYoY{int(year) - 2}": record.get(f"Growth2", ""),
+                    f"%GrowthYoY{int(year) - 1}": record.get(f"Growth1", ""),
+                    f"%Growth{year_period}{int(year) - 1}": record.get(f"Growth1Month", ""),
+                    f"%Growth{year_period}{int(year)}": record.get(f"Growth0Month", ""),
+                    f"%Share{int(year) - 2}": record.get(f"Share2", ""),
+                    f"%Share{int(year) - 1}": record.get(f"Share1", ""),
+                    f"%Share{year_period}{int(year) - 1}": record.get(f"Share1Month", ""),
+                    f"%Share{year_period}{int(year)}": record.get(f"Share0Month", ""),
                 })
 
         print(f"CSV file created successfully at: {csv_file_path}")
@@ -290,6 +297,7 @@ def create_e03_month_countries_file(json_file_path, csv_file_path, countries_jso
         for record in summary_records:
             record["Region"] = country_code_map.get(record.get("country_id", ""), "")
 
+        value_prefix = "Value" if lang == "en" else "มูลค่า"
 
         # Create the CSV file
         with open(csv_file_path, 'w', encoding='utf-8-sig', newline='') as csv_file:
@@ -302,43 +310,30 @@ def create_e03_month_countries_file(json_file_path, csv_file_path, countries_jso
                     )
                 )
             ]
-            # Define column headers
-            static_headers = ["Country", "Year", "Category", "Product"]
-            
             selected_months = [month["text"] for month in months if start_month <= month["id"] <= end_month]
+            headers = ["Country", "Year", "Month", "Category", "Product", f"{value_prefix}", "Growth", "Share"]
 
-            value_headers = [f"Value {month}. {year} {currency}" for month in selected_months]
-            growth_headers = [f"{month}. {year} %" for month in selected_months]
-            share_headers = [f"Ratio {month}. {year}" for month in selected_months]
+            # Create the CSV file
+            with open(csv_file_path, "w", encoding="utf-8-sig", newline="") as csv_file:
+                writer = csv.DictWriter(csv_file, fieldnames=headers)
 
-            headers = static_headers + value_headers + growth_headers + share_headers
-            # Create CSV writer
-            writer = csv.DictWriter(csv_file, fieldnames=headers)
+                # Write the header
+                writer.writeheader()
 
-            # Write the header
-            writer.writeheader()
-
-            # Write the main data rows with mapped fields
-            for record in main_records:
-                row = {
-                    "Country": record.get("Region", ""),
-                    "Year": year,
-                    "Category": record.get("comcode", "")[10:],  # Extract Category from comcode
-                    "Product": record.get("ProductName", ""),
-                }
-
-                # Add dynamic values for each selected month
-                for idx, month in enumerate(selected_months, start=start_month):
-                    value_key = f"Value{idx}"  # Example: Value1Month, Value2Month, ...
-                    growth_key = f"Growth{idx}"
-                    share_key = f"Share{idx}"
-
-                    row[f"Value {month}. {year} {currency}"] = record.get(value_key, "")
-                    row[f"{month}. {year} %"] = record.get(growth_key, "")
-                    row[f"Ratio {month}. {year}"] = record.get(share_key, "")
-
-                # Write the row to the CSV file
-                writer.writerow(row)
+                # Write the main data rows
+                for record in main_records:
+                    for idx, month in enumerate(selected_months, start=start_month):
+                        row = {
+                            "Country": record.get("Region", ""),
+                            "Year": year,
+                            "Month": month,
+                            "Category": record.get("comcode", "")[10:],  # Extract Category from comcode
+                            "Product": record.get("ProductName", ""),
+                            f"{value_prefix}": record.get(f"Value{idx}", ""),
+                            "Growth": record.get(f"Growth{idx}", ""),
+                            "Share": record.get(f"Share{idx}", ""),
+                        }
+                        writer.writerow(row)
 
 
 

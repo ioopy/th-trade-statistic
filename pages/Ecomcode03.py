@@ -8,7 +8,7 @@ import os
 
 from utils.func import hide_header_icons
 
-st.set_page_config(page_title="Comcode Export")
+st.set_page_config(page_title="Principal Export")
 menu_with_redirect()
 hide_header_icons()
 
@@ -65,7 +65,7 @@ def create_multiselect2(label, options, default_values):
     ]
 
 def main():
-    st.title("สินค้าส่งออกสำคัญของไทยรายประเทศ")
+    st.title("สินค้าส่งออกสำคัญของไทยรายประเทศ (Principal Export)")
 
     # Language Selection
     selected_language = st.radio("Select Language", ["th", "en"], index=0, horizontal=True)
@@ -222,7 +222,7 @@ def main():
         with st.spinner("Begin create countries file... Please wait."):
             year_display = selected_year['id'] if selected_language == "en" else str(int(selected_year['id']) + 543)
             if report_type == "year":
-                is_countries_successful = create_e03_countries_file(json_countries_file_path, csv_countries_file_path, countries_json, "", year_display, selected_currency['text'])
+                is_countries_successful = create_e03_countries_file(json_countries_file_path, csv_countries_file_path, countries_json, selected_language, year_display, selected_currency['text'], selected_year['text'])
             else:
                 is_countries_successful = create_e03_month_countries_file(json_countries_file_path, csv_countries_file_path, countries_json, year_display, selected_start_month['id'], selected_end_month['id'], selected_currency['text'], selected_language)
             

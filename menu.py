@@ -1,8 +1,8 @@
 import streamlit as st
 
 def authenticated_menu(initial_page=False):
-    st.sidebar.page_link("pages/Ehscode02.py", label="1️⃣ การส่งออกของไทยรายประเทศ")
-    st.sidebar.page_link("pages/Ecomcode03.py", label="2️⃣ สินค้าส่งออกสำคัญของไทยรายประเทศ")
+    st.sidebar.page_link("pages/Ehscode02.py", label="1️⃣ การส่งออกของไทยรายประเทศ (Exports by Destination)")
+    st.sidebar.page_link("pages/Ecomcode03.py", label="2️⃣ สินค้าส่งออกสำคัญของไทยรายประเทศ (Principal Export)")
     st.sidebar.markdown("---")
     st.session_state.authenticator.logout("Logout", "sidebar")
 
